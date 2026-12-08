@@ -1,4 +1,4 @@
-
+let cashflowChart = null;
 function calculate() {
 
     // Получаем исходные данные из HTML
@@ -84,6 +84,7 @@ function calculate() {
         payback !== null
             ? formatNumber(payback) + " лет"
             : "Не окупается";
+            drawCashflowChart(capex, net_saving);
 
 }
 
@@ -91,6 +92,10 @@ function calculate() {
 // Форматирование чисел
 
 function formatNumber(value) {
+    if (cashflowChart !== null) {
+    cashflowChart.destroy();
+    cashflowChart = null;
+}
     return value.toLocaleString("ru-RU", {
         maximumFractionDigits: 2
     });
@@ -102,6 +107,92 @@ function formatNumber(value) {
 document.getElementById("calculate")
     .addEventListener("click", calculate);
 
+
+function drawCashflowChart(capex, net_saving) {
+
+    const years = [];
+    const cashflow = [];
+
+    // Рассчитываем денежный поток
+    // для каждого года эксплуатации
+
+    for (let year = 0; year <= 25; year++) {
+
+        years.push(year);
+
+        const accumulated =
+            -capex + net_saving * year;
+
+        cashflow.push(accumulated / 1000000);
+    }
+
+    // Проверяем, загрузилась ли библиотека
+
+    if (typeof Chart === "undefined") {
+        return;
+    }
+
+    // Удаляем предыдущий график
+
+    if (cashflowChart !== null) {
+        cashflowChart.destroy();
+    }
+
+    // Получаем область построения графика
+
+    const canvas =
+        document.getElementById("cashflowChart");
+
+    // Создаём новый график
+
+    cashflowChart = new Chart(canvas, {
+
+        type: "line",
+
+        data: {
+            labels: years,
+
+            datasets: [{
+                label: "Денежный поток, млн ₽",
+                data: cashflow,
+                borderColor: "#24734c",
+                backgroundColor: "rgba(36, 115, 76, 0.1)",
+                borderWidth: 3,
+                pointRadius: 2,
+                fill: true,
+                tension: 0
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            scales: {
+
+                x: {
+                    title: {
+                        display: true,
+                        text: "Год эксплуатации"
+                    }
+                },
+
+                y: {
+                    title: {
+                        display: true,
+                        text: "млн ₽"
+                    }
+                }
+
+            }
+
+        }
+
+    });
+
+}
 
 // Первый расчёт при открытии страницы
 

@@ -10,7 +10,9 @@
     <title>PVmarket — Калькулятор СЭС</title>
 
     <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
+
+<script src="script.js" defer></script>
 </head>
 
 <body>
@@ -86,6 +88,18 @@
         </section>
 
     </main>
+
+<section class="chart-section">
+
+    <h2>Накопленный денежный поток</h2>
+
+    <p>Прогноз на 25 лет эксплуатации СЭС</p>
+
+    <div class="chart-container">
+        <canvas id="cashflowChart"></canvas>
+    </div>
+
+</section>
 
     <footer>
         PVmarket — демонстрационная версия 0.1
