@@ -11,8 +11,23 @@
 
     <title>PVmarket — Энергетический баланс</title>
 
+    <!-- Стили -->
+
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="balance.css">
+
+    <!-- Внешние библиотеки -->
+
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
+
+    <!-- Модули приложения -->
+
+    <script src="excel.js" defer></script>
+    <script src="energy_balance.js" defer></script>
+    <script src="balance_charts.js" defer></script>
+    <script src="balance.js" defer></script>
 
 </head>
 
@@ -21,6 +36,7 @@
     <header>
 
         <h1>PVmarket</h1>
+
         <p>Оценка эффективности солнечных электростанций</p>
 
         <nav class="navigation">
@@ -115,7 +131,7 @@
                         id="exportLimit"
                         value="150"
                         min="0"
-                        step="1">
+                        step="any">
 
                 </div>
 
@@ -130,7 +146,7 @@
                         id="generationScale"
                         value="1"
                         min="0"
-                        step="0.1">
+                        step="any">
 
                 </div>
 
@@ -190,6 +206,31 @@
         </div>
 
 
+        <!-- Месячное сальдо -->
+
+        <section class="card balance-net">
+
+            <h2>Сальдо электроэнергии за месяц</h2>
+
+            <strong id="monthlyNetExchange">
+                —
+            </strong>
+
+            <small>кВт·ч</small>
+
+            <p id="monthlyNetExchangeStatus">
+                Расчёт ещё не выполнен
+            </p>
+
+            <p id="monthlyNetExchangeDescription"
+               class="balance-description">
+                Сумма всех почасовых значений
+                энергетического баланса
+            </p>
+
+        </section>
+
+
         <!-- Показатели эффективности -->
 
         <h2>Эффективность использования СЭС</h2>
@@ -215,9 +256,7 @@
                     от потенциальной генерации
                 </span>
 
-                <strong id="selfConsumptionRatio">
-                    —
-                </strong>
+                <strong id="selfConsumptionRatio">—</strong>
 
                 <small>%</small>
 
@@ -226,7 +265,7 @@
         </div>
 
 
-        <!-- Графики -->
+        <!-- Почасовые графики -->
 
         <section class="card">
 
@@ -247,9 +286,33 @@
         </section>
 
 
+        <!-- Почасовое сальдо -->
+
+        <section class="card">
+
+            <h2>Почасовое сальдо обмена с сетью</h2>
+
+            <p class="subtitle">
+                Положительные значения — покупка из сети.
+                Отрицательные — выдача в сеть.
+            </p>
+
+            <div class="balance-chart">
+                <canvas id="netExchangeChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- Суточный график -->
+
         <section class="card">
 
             <h2>Суточный энергетический баланс</h2>
+
+            <p class="subtitle">
+                Суммарные показатели за каждый день месяца
+            </p>
 
             <div class="balance-chart">
                 <canvas id="dailyChart"></canvas>
@@ -258,13 +321,33 @@
         </section>
 
 
+        <!-- Структура использования генерации -->
+
+        <section class="card">
+
+            <h2>Структура использования генерации СЭС</h2>
+
+            <div class="balance-chart">
+                <canvas id="generationStructureChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- Статус графиков -->
+
+        <p id="chartStatus"
+           class="file-status"
+           role="status"></p>
+
+
         <!-- Выгрузка результатов -->
 
         <section class="card">
 
             <h2>Результаты расчёта</h2>
 
-            <p id="balanceStatus">
+            <p id="balanceStatus" aria-live="polite">
                 Расчёт ещё не выполнен
             </p>
 

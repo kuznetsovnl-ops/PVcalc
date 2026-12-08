@@ -1,4 +1,10 @@
 
+/* ==========================================
+   PVmarket
+   Стили модуля энергетического баланса
+   ========================================== */
+
+
 /* Навигация */
 
 .navigation {
@@ -74,6 +80,7 @@ input[type="file"] {
 .file-status {
     color: #68756e;
     font-size: 14px;
+    overflow-wrap: anywhere;
 }
 
 
@@ -114,6 +121,60 @@ input[type="file"] {
 }
 
 .metric small {
+    color: #68756e;
+}
+
+
+/* Сальдо электроэнергии за месяц */
+
+.balance-page .balance-net {
+    border-left: 5px solid #24734c;
+    background: #f0f6f2;
+    padding: 30px;
+}
+
+.balance-net h2 {
+    margin-bottom: 20px;
+}
+
+.balance-net strong {
+    display: block;
+    font-size: 42px;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.balance-net small {
+    color: #68756e;
+    font-size: 14px;
+}
+
+.balance-net p {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.balance-net .balance-description {
+    font-size: 14px;
+    font-weight: normal;
+    color: #68756e;
+    margin-top: 10px;
+}
+
+
+/* Цвета месячного сальдо */
+
+.balance-positive {
+    color: #397ac5;
+}
+
+.balance-negative {
+    color: #24734c;
+}
+
+.balance-zero {
     color: #68756e;
 }
 
@@ -174,6 +235,14 @@ button:disabled {
 
     .metric strong {
         font-size: 26px;
+    }
+
+    .balance-net strong {
+        font-size: 32px;
+    }
+
+    .balance-page .balance-net {
+        padding: 20px;
     }
 
 }
