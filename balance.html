@@ -16,18 +16,29 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="balance.css">
 
-    <!-- Внешние библиотеки -->
+    <!-- Библиотеки -->
 
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
 
-    <!-- Модули приложения -->
+    <!-- Математические модули -->
 
     <script src="excel.js" defer></script>
     <script src="energy_balance.js" defer></script>
+    <script src="tariffs.js" defer></script>
+    <script src="optimization.js" defer></script>
+
+    <!-- Графики и экспорт -->
+
     <script src="balance_charts.js" defer></script>
+    <script src="balance_export.js" defer></script>
+
+    <!-- Управление интерфейсом -->
+
     <script src="balance.js" defer></script>
+    <script src="balance_economics.js" defer></script>
+    <script src="optimization_ui.js" defer></script>
 
 </head>
 
@@ -49,6 +60,14 @@
                 Энергобаланс
             </a>
 
+            <a href="#economicsSection">
+                Стоимость электроэнергии
+            </a>
+
+            <a href="#optimizationSection">
+                Оптимизация
+            </a>
+
         </nav>
 
     </header>
@@ -60,26 +79,25 @@
 
         <p class="subtitle">
             Расчёт почасового энергетического баланса
-            за один месяц
+            и экономической эффективности СЭС
         </p>
 
 
-        <!-- Загрузка исходных данных -->
+        <!-- Исходные данные -->
 
-        <div class="upload-grid">
+        <div class="source-grid">
 
             <section class="card">
 
                 <h2>Потребление предприятия</h2>
 
                 <label for="consumptionFile">
-                    Загрузите почасовой профиль
+                    Почасовой профиль потребления
                 </label>
 
-                <input
-                    type="file"
-                    id="consumptionFile"
-                    accept=".xlsx">
+                <input type="file"
+                       id="consumptionFile"
+                       accept=".xlsx">
 
                 <p id="consumptionStatus"
                    class="file-status">
@@ -88,21 +106,38 @@
 
             </section>
 
-
             <section class="card">
 
                 <h2>Выработка СЭС</h2>
 
                 <label for="generationFile">
-                    Загрузите почасовую генерацию
+                    Почасовой профиль генерации
                 </label>
 
-                <input
-                    type="file"
-                    id="generationFile"
-                    accept=".xlsx">
+                <input type="file"
+                       id="generationFile"
+                       accept=".xlsx">
 
                 <p id="generationStatus"
+                   class="file-status">
+                    Файл не загружен
+                </p>
+
+            </section>
+
+            <section class="card">
+
+                <h2>Тарифы электроэнергии</h2>
+
+                <label for="tariffFile">
+                    Тарифы покупки и продажи
+                </label>
+
+                <input type="file"
+                       id="tariffFile"
+                       accept=".xlsx">
+
+                <p id="tariffStatus"
                    class="file-status">
                     Файл не загружен
                 </p>
@@ -112,11 +147,11 @@
         </div>
 
 
-        <!-- Параметры расчёта -->
+        <!-- Параметры энергетического расчёта -->
 
         <section class="card">
 
-            <h2>Параметры расчёта</h2>
+            <h2>Параметры энергобаланса</h2>
 
             <div class="parameters-grid">
 
@@ -126,12 +161,11 @@
                         Лимит выдачи в сеть, кВт
                     </label>
 
-                    <input
-                        type="number"
-                        id="exportLimit"
-                        value="150"
-                        min="0"
-                        step="any">
+                    <input type="number"
+                           id="exportLimit"
+                           value="150"
+                           min="0"
+                           step="any">
 
                 </div>
 
@@ -141,12 +175,11 @@
                         Коэффициент генерации
                     </label>
 
-                    <input
-                        type="number"
-                        id="generationScale"
-                        value="1"
-                        min="0"
-                        step="any">
+                    <input type="number"
+                           id="generationScale"
+                           value="1"
+                           min="0"
+                           step="any">
 
                 </div>
 
@@ -161,7 +194,7 @@
         </section>
 
 
-        <!-- Итоговые показатели -->
+        <!-- Итоговые энергетические показатели -->
 
         <h2>Итоги за месяц</h2>
 
@@ -212,9 +245,7 @@
 
             <h2>Сальдо электроэнергии за месяц</h2>
 
-            <strong id="monthlyNetExchange">
-                —
-            </strong>
+            <strong id="monthlyNetExchange">—</strong>
 
             <small>кВт·ч</small>
 
@@ -231,38 +262,116 @@
         </section>
 
 
-        <!-- Показатели эффективности -->
+        <!-- Эффективность использования СЭС -->
 
         <h2>Эффективность использования СЭС</h2>
 
         <div class="upload-grid">
 
             <div class="card metric">
-
-                <span>
-                    Доля покрытия потребления
-                </span>
-
+                <span>Доля покрытия потребления</span>
                 <strong id="coverageRatio">—</strong>
-
                 <small>%</small>
-
             </div>
 
             <div class="card metric">
-
                 <span>
                     Доля собственного потребления
                     от потенциальной генерации
                 </span>
-
                 <strong id="selfConsumptionRatio">—</strong>
-
                 <small>%</small>
-
             </div>
 
         </div>
+
+
+        <!-- Экономический расчёт -->
+
+        <section id="economicsSection"
+                 class="card">
+
+            <h2>Стоимость электроэнергии</h2>
+
+            <p class="subtitle">
+                Расчёт по месячному сальдо
+                с применением тарифов покупки и продажи
+            </p>
+
+            <div class="upload-grid">
+
+                <div class="metric tariff-card">
+                    <span>Тариф покупки</span>
+                    <strong id="activeBuyTariff">—</strong>
+                    <small>руб./кВт·ч</small>
+                </div>
+
+                <div class="metric tariff-card">
+                    <span>Тариф продажи</span>
+                    <strong id="activeSellTariff">—</strong>
+                    <small>руб./кВт·ч</small>
+                </div>
+
+            </div>
+
+            <button id="calculateEconomics" disabled>
+                Рассчитать стоимость электроэнергии
+            </button>
+
+            <p id="economicsStatus" role="status">
+                Загрузите файл тарифов
+            </p>
+
+
+            <div class="summary-grid">
+
+                <div class="metric result-metric">
+                    <span>Затраты до установки СЭС</span>
+                    <strong id="costBefore">—</strong>
+                    <small>руб./месяц</small>
+                </div>
+
+                <div class="metric result-metric">
+                    <span>Затраты после установки СЭС</span>
+                    <strong id="purchaseCost">—</strong>
+                    <small>руб./месяц</small>
+                </div>
+
+                <div class="metric result-metric">
+                    <span>Доход после установки СЭС</span>
+                    <strong id="saleRevenue">—</strong>
+                    <small>руб./месяц</small>
+                </div>
+
+                <div class="metric result-metric">
+                    <span>Чистые затраты после СЭС</span>
+                    <strong id="costAfter">—</strong>
+                    <small>руб./месяц</small>
+                </div>
+
+                <div class="metric result-metric">
+                    <span>Экономический эффект</span>
+                    <strong id="monthlySaving">—</strong>
+                    <small>руб./месяц</small>
+                </div>
+
+                <div class="metric result-metric">
+                    <span>Относительный эффект</span>
+                    <strong id="savingRatio">—</strong>
+                    <small>%</small>
+                </div>
+
+                <div class="metric result-metric">
+                    <span>
+                        Чистые затраты на единицу потребления
+                    </span>
+                    <strong id="averageCostAfter">—</strong>
+                    <small>руб./кВт·ч</small>
+                </div>
+
+            </div>
+
+        </section>
 
 
         <!-- Почасовые графики -->
@@ -286,8 +395,6 @@
         </section>
 
 
-        <!-- Почасовое сальдо -->
-
         <section class="card">
 
             <h2>Почасовое сальдо обмена с сетью</h2>
@@ -310,10 +417,6 @@
 
             <h2>Суточный энергетический баланс</h2>
 
-            <p class="subtitle">
-                Суммарные показатели за каждый день месяца
-            </p>
-
             <div class="balance-chart">
                 <canvas id="dailyChart"></canvas>
             </div>
@@ -321,7 +424,7 @@
         </section>
 
 
-        <!-- Структура использования генерации -->
+        <!-- Структура генерации -->
 
         <section class="card">
 
@@ -333,19 +436,16 @@
 
         </section>
 
-
-        <!-- Статус графиков -->
-
         <p id="chartStatus"
            class="file-status"
            role="status"></p>
 
 
-        <!-- Выгрузка результатов -->
+        <!-- Экспорт энергетического баланса -->
 
         <section class="card">
 
-            <h2>Результаты расчёта</h2>
+            <h2>Результаты энергобаланса</h2>
 
             <p id="balanceStatus" aria-live="polite">
                 Расчёт ещё не выполнен
@@ -357,11 +457,279 @@
 
         </section>
 
+
+        <!-- Оптимизация мощности СЭС -->
+
+        <section id="optimizationSection"
+                 class="card">
+
+            <h2>Оптимизация мощности СЭС</h2>
+
+            <p class="subtitle">
+                Перебор вариантов установленной мощности
+                и сравнение их экономической эффективности
+            </p>
+
+
+            <div class="parameters-grid">
+
+                <div>
+
+                    <label for="basePower">
+                        Базовая мощность СЭС, кВт
+                    </label>
+
+                    <input type="number"
+                           id="basePower"
+                           min="0.001"
+                           step="any"
+                           placeholder="Укажите мощность">
+
+                    <p class="field-help">
+                        Мощность СЭС, которой соответствует
+                        загруженный профиль генерации
+                    </p>
+
+                </div>
+
+                <div>
+
+                    <label for="specificCapex">
+                        Удельная стоимость СЭС, руб./кВт
+                    </label>
+
+                    <input type="number"
+                           id="specificCapex"
+                           value="60000"
+                           min="1"
+                           step="any">
+
+                </div>
+
+                <div>
+
+                    <label for="minPower">
+                        Минимальная мощность, кВт
+                    </label>
+
+                    <input type="number"
+                           id="minPower"
+                           value="0"
+                           min="0"
+                           step="any">
+
+                </div>
+
+                <div>
+
+                    <label for="maxPower">
+                        Максимальная мощность, кВт
+                    </label>
+
+                    <input type="number"
+                           id="maxPower"
+                           value="500"
+                           min="0"
+                           step="any">
+
+                </div>
+
+                <div>
+
+                    <label for="powerStep">
+                        Шаг мощности, кВт
+                    </label>
+
+                    <input type="number"
+                           id="powerStep"
+                           value="5"
+                           min="0.001"
+                           step="any">
+
+                </div>
+
+                <div>
+
+                    <label for="optimizationCriterion">
+                        Критерий оптимизации
+                    </label>
+
+                    <select id="optimizationCriterion">
+
+                        <option value="efficiency">
+                            Максимальный эффект / CAPEX
+                        </option>
+
+                        <option value="effect">
+                            Максимальный экономический эффект
+                        </option>
+
+                        <option value="payback">
+                            Максимальный эффект с ограничением окупаемости
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div id="maxPaybackBlock" hidden>
+
+                    <label for="maxPayback">
+                        Предельная условная окупаемость, мес.
+                    </label>
+
+                    <input type="number"
+                           id="maxPayback"
+                           value="60"
+                           min="1"
+                           step="any">
+
+                </div>
+
+            </div>
+
+
+            <p class="field-help">
+                Оптимизатор использует исходный профиль
+                генерации и базовую мощность.
+                Коэффициент генерации основного расчёта
+                заменяется отношением проверяемой мощности
+                к базовой.
+                Лимит выдачи остаётся неизменным.
+            </p>
+
+            <p class="field-help">
+                Окупаемость условная: рассчитана
+                при повторении экономического эффекта
+                выбранного месяца. OPEX, налоги
+                и дисконтирование пока не учитываются.
+            </p>
+
+            <button id="runOptimization" disabled>
+                Найти оптимальную мощность СЭС
+            </button>
+
+            <p id="optimizationStatus" role="status">
+                Загрузите исходные данные
+            </p>
+
+        </section>
+
+
+        <!-- Результат оптимизации -->
+
+        <section class="card">
+
+            <h2>Оптимальный вариант СЭС</h2>
+
+            <div class="summary-grid">
+
+                <div class="metric result-metric">
+                    <span>Оптимальная мощность</span>
+                    <strong id="optimalPower">—</strong>
+                    <small>кВт</small>
+                </div>
+
+                <div class="metric result-metric">
+                    <span>Стоимость строительства</span>
+                    <strong id="optimalCapex">—</strong>
+                    <small>руб.</small>
+                </div>
+
+                <div class="metric result-metric">
+                    <span>Экономический эффект</span>
+                    <strong id="optimalEffect">—</strong>
+                    <small>руб./месяц</small>
+                </div>
+
+                <div class="metric result-metric">
+                    <span>Эффект / CAPEX</span>
+                    <strong id="optimalEfficiency">—</strong>
+                    <small>% за месяц</small>
+                </div>
+
+                <div class="metric result-metric">
+                    <span>Условная окупаемость</span>
+                    <strong id="optimalPayback">—</strong>
+                    <small>месяцев</small>
+                </div>
+
+                <div class="metric result-metric">
+                    <span>Месячное сальдо</span>
+                    <strong id="optimalNetExchange">—</strong>
+                    <small>кВт·ч</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- График оптимизации -->
+
+        <section class="card">
+
+            <h2>Зависимость эффективности от мощности СЭС</h2>
+
+            <div class="balance-chart">
+                <canvas id="optimizationChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- Таблица вариантов -->
+
+        <section class="card">
+
+            <h2>Сравнение вариантов мощности СЭС</h2>
+
+            <div class="table-wrapper">
+
+                <table class="optimization-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Мощность, кВт</th>
+                            <th>CAPEX, ₽</th>
+                            <th>Генерация, кВт·ч</th>
+                            <th>Собственное потребление, кВт·ч</th>
+                            <th>Выдача, кВт·ч</th>
+                            <th>Ограничение, кВт·ч</th>
+                            <th>Сальдо, кВт·ч</th>
+                            <th>Затраты после СЭС, ₽</th>
+                            <th>Доход после СЭС, ₽</th>
+                            <th>Эффект, ₽</th>
+                            <th>Эффект / CAPEX, %</th>
+                            <th>Окупаемость, мес.</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="optimizationTableBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <button id="downloadOptimization" disabled>
+                Скачать результаты оптимизации в Excel
+            </button>
+
+        </section>
+
     </main>
 
 
     <footer>
-        PVmarket — модуль энергетического баланса v0.3
+
+        PVmarket — энергетический баланс,
+        экономика и оптимизация v0.5
+
     </footer>
 
 </body>

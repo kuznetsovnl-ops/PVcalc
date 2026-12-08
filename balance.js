@@ -490,9 +490,16 @@ function runBalanceCalculation() {
 
         // Выводим результаты
 
-        showBalanceSummary(balanceSummary);
+showBalanceSummary(balanceSummary);
 
-        showMonthlyNetExchange(balanceSummary);
+showMonthlyNetExchange(balanceSummary);
+
+
+// Активируем скачивание Excel
+
+document.getElementById(
+    "downloadBalance"
+).disabled = false;
 
         status.textContent =
 
@@ -656,3 +663,67 @@ selectedDayInput.addEventListener(
 clearBalanceResults();
 
 updateInputStatus();
+
+// ==========================================
+// Экспорт результатов в Excel
+// ==========================================
+
+document.getElementById(
+
+    "downloadBalance"
+
+).addEventListener(
+
+    "click",
+
+    function () {
+
+        const error =
+            document.getElementById("balanceError");
+
+        const status =
+            document.getElementById("balanceStatus");
+
+        error.textContent = "";
+
+        try {
+
+            if (!hourlyBalance || !balanceSummary) {
+
+                throw new Error(
+                    "Сначала выполните расчёт энергобаланса"
+                );
+
+            }
+
+            exportEnergyBalance(
+
+                consumptionData,
+
+                generationData,
+
+                hourlyBalance,
+
+                balanceSummary,
+
+                exportLimitInput.valueAsNumber,
+
+                generationScaleInput.valueAsNumber
+
+            );
+
+            status.textContent =
+                "Excel-файл сформирован. " +
+                "Скачивание запущено.";
+
+        } catch (err) {
+
+            error.textContent =
+                "Ошибка формирования Excel: " +
+                err.message;
+
+        }
+
+    }
+
+);

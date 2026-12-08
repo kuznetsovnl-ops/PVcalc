@@ -1,7 +1,7 @@
 
 /* ==========================================
    PVmarket
-   Стили модуля энергетического баланса
+   Энергобаланс, экономика и оптимизация
    ========================================== */
 
 
@@ -34,7 +34,7 @@
 /* Основная страница */
 
 .balance-page {
-    max-width: 1300px;
+    max-width: 1400px;
     margin: 30px auto;
     padding: 0 20px;
 }
@@ -61,7 +61,13 @@
 }
 
 
-/* Загрузка файлов */
+/* Исходные данные */
+
+.source-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
 
 .upload-grid {
     display: grid;
@@ -92,6 +98,12 @@ input[type="file"] {
     gap: 24px;
 }
 
+.field-help {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #68756e;
+}
+
 
 /* Итоговые показатели */
 
@@ -103,6 +115,7 @@ input[type="file"] {
 
 .metric {
     border-left: 4px solid #24734c;
+    min-width: 0;
 }
 
 .metric span {
@@ -113,7 +126,7 @@ input[type="file"] {
 
 .metric strong {
     display: block;
-    font-size: 30px;
+    font-size: 28px;
     color: #174e36;
     margin-top: 15px;
     margin-bottom: 8px;
@@ -125,7 +138,28 @@ input[type="file"] {
 }
 
 
-/* Сальдо электроэнергии за месяц */
+/* Экономические показатели */
+
+.result-metric {
+    background: #f0f6f2;
+    padding: 20px;
+    border-radius: 6px;
+}
+
+.tariff-card {
+    background: #f0f6f2;
+    padding: 20px;
+    border-radius: 6px;
+}
+
+#economicsStatus,
+#optimizationStatus {
+    margin: 18px 0 24px;
+    line-height: 1.5;
+}
+
+
+/* Сальдо электроэнергии */
 
 .balance-page .balance-net {
     border-left: 5px solid #24734c;
@@ -163,9 +197,6 @@ input[type="file"] {
     margin-top: 10px;
 }
 
-
-/* Цвета месячного сальдо */
-
 .balance-positive {
     color: #397ac5;
 }
@@ -187,12 +218,71 @@ input[type="file"] {
     margin-top: 25px;
 }
 
+
+/* Выпадающие списки */
+
 select {
-    padding: 10px;
+    padding: 12px;
     border: 1px solid #cdd8d1;
     border-radius: 6px;
     background: white;
     font-size: 15px;
+    max-width: 100%;
+}
+
+.parameters-grid select {
+    width: 100%;
+}
+
+
+/* Таблица оптимизации */
+
+.table-wrapper {
+    width: 100%;
+    overflow: auto;
+    max-height: 600px;
+    border: 1px solid #dce4df;
+    border-radius: 8px;
+}
+
+.optimization-table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 1700px;
+    font-size: 13px;
+}
+
+.optimization-table th {
+    background: #174e36;
+    color: white;
+    padding: 15px 12px;
+    text-align: right;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    min-width: 100px;
+}
+
+.optimization-table td {
+    padding: 12px;
+    border-bottom: 1px solid #dce4df;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.optimization-table tbody tr:nth-child(even) {
+    background: #f6f8f7;
+}
+
+.optimization-table tbody tr:hover {
+    background: #edf4ef;
+}
+
+.optimization-table tbody tr.best-scenario {
+    background: #dceee2;
+    color: #174e36;
+    font-weight: bold;
 }
 
 
@@ -212,7 +302,8 @@ button:disabled {
 
 @media (max-width: 1000px) {
 
-    .summary-grid {
+    .summary-grid,
+    .source-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -224,13 +315,14 @@ button:disabled {
 @media (max-width: 700px) {
 
     .upload-grid,
+    .source-grid,
     .parameters-grid,
     .summary-grid {
         grid-template-columns: 1fr;
     }
 
     .balance-chart {
-        height: 260px;
+        height: 280px;
     }
 
     .metric strong {
@@ -243,6 +335,19 @@ button:disabled {
 
     .balance-page .balance-net {
         padding: 20px;
+    }
+
+    .balance-page {
+        padding: 0 12px;
+    }
+
+    .navigation {
+        gap: 5px;
+    }
+
+    .navigation a {
+        padding: 8px 10px;
+        font-size: 13px;
     }
 
 }
