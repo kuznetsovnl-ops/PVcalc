@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>PVmarket — Калькулятор СЭС</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>PVmarket</h1>
+        <p>Калькулятор эффективности СЭС</p>
+    </header>
+
+    <main class="calculator">
+
+        <section class="card">
+
+            <h2>Исходные данные</h2>
+
+            <label for="capacity">
+                Мощность СЭС, кВт
+            </label>
+            <input id="capacity" type="number" value="2000">
+
+            <label for="specific_yield">
+                Удельная выработка, кВт·ч/кВт в год
+            </label>
+            <input id="specific_yield" type="number" value="1200">
+
+            <label for="tariff">
+                Тариф, руб./кВт·ч
+            </label>
+            <input id="tariff" type="number" value="8.5" step="0.1">
+
+            <label for="capex">
+                Капитальные затраты, руб.
+            </label>
+            <input id="capex" type="number" value="120000000">
+
+            <label for="opex">
+                Эксплуатационные затраты, руб./год
+            </label>
+            <input id="opex" type="number" value="1200000">
+
+            <button id="calculate">
+                Рассчитать
+            </button>
+
+            <p id="error" role="alert"></p>
+
+        </section>
+
+        <section class="card">
+
+            <h2>Результаты расчёта</h2>
+
+            <div class="result">
+                <span>Годовая выработка</span>
+                <strong id="generation">—</strong>
+            </div>
+
+            <div class="result">
+                <span>Валовая экономия</span>
+                <strong id="saving">—</strong>
+            </div>
+
+            <div class="result">
+                <span>Чистая годовая экономия</span>
+                <strong id="net_saving">—</strong>
+            </div>
+
+            <div class="result">
+                <span>Простой срок окупаемости</span>
+                <strong id="payback">—</strong>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        PVmarket — демонстрационная версия 0.1
+    </footer>
+
+</body>
+</html>

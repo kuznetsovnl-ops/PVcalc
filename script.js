@@ -1,0 +1,108 @@
+
+function calculate() {
+
+    // Получаем исходные данные из HTML
+
+    const capacity =
+        document.getElementById("capacity").valueAsNumber;
+
+    const specific_yield =
+        document.getElementById("specific_yield").valueAsNumber;
+
+    const tariff =
+        document.getElementById("tariff").valueAsNumber;
+
+    const capex =
+        document.getElementById("capex").valueAsNumber;
+
+    const opex =
+        document.getElementById("opex").valueAsNumber;
+
+
+    // Проверяем исходные данные
+
+    const values = [
+        capacity, specific_yield, tariff, capex, opex
+    ];
+
+    if (
+        !values.every(Number.isFinite) ||
+        capacity <= 0 ||
+        specific_yield <= 0 ||
+        tariff < 0 ||
+        capex <= 0 ||
+        opex < 0
+    ) {
+        document.getElementById("error").textContent =
+            "Проверьте исходные данные";
+
+        ["generation", "saving", "net_saving", "payback"]
+            .forEach(id => {
+                document.getElementById(id).textContent = "—";
+            });
+
+        return;
+    }
+
+    document.getElementById("error").textContent = "";
+
+
+    // Годовая выработка
+
+    const generation = capacity * specific_yield;
+
+
+    // Валовая экономия
+
+    const saving = generation * tariff;
+
+
+    // Чистая годовая экономия
+
+    const net_saving = saving - opex;
+
+
+    // Простой срок окупаемости
+
+    const payback = net_saving > 0
+        ? capex / net_saving
+        : null;
+
+
+    // Выводим результаты на страницу
+
+    document.getElementById("generation").textContent =
+        formatNumber(generation) + " кВт·ч";
+
+    document.getElementById("saving").textContent =
+        formatNumber(saving) + " ₽";
+
+    document.getElementById("net_saving").textContent =
+        formatNumber(net_saving) + " ₽";
+
+    document.getElementById("payback").textContent =
+        payback !== null
+            ? formatNumber(payback) + " лет"
+            : "Не окупается";
+
+}
+
+
+// Форматирование чисел
+
+function formatNumber(value) {
+    return value.toLocaleString("ru-RU", {
+        maximumFractionDigits: 2
+    });
+}
+
+
+// Запуск расчёта при нажатии кнопки
+
+document.getElementById("calculate")
+    .addEventListener("click", calculate);
+
+
+// Первый расчёт при открытии страницы
+
+calculate();
