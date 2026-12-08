@@ -1,0 +1,179 @@
+
+/* Навигация */
+
+.navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.navigation a {
+    color: #dcebe1;
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+}
+
+.navigation a:hover {
+    background: #ffffff20;
+}
+
+.navigation a.active {
+    background: white;
+    color: #174e36;
+}
+
+
+/* Основная страница */
+
+.balance-page {
+    max-width: 1300px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.balance-page > h1 {
+    color: #174e36;
+}
+
+.balance-page > h2 {
+    margin-top: 30px;
+}
+
+.subtitle {
+    color: #68756e;
+    margin-bottom: 25px;
+}
+
+
+/* Карточки */
+
+.balance-page .card {
+    margin-bottom: 24px;
+    min-width: 0;
+}
+
+
+/* Загрузка файлов */
+
+.upload-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+input[type="file"] {
+    padding: 20px;
+    background: #f0f6f2;
+    border: 2px dashed #9eb8a9;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.file-status {
+    color: #68756e;
+    font-size: 14px;
+}
+
+
+/* Параметры расчёта */
+
+.parameters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+
+/* Итоговые показатели */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.metric {
+    border-left: 4px solid #24734c;
+}
+
+.metric span {
+    display: block;
+    font-size: 14px;
+    color: #68756e;
+}
+
+.metric strong {
+    display: block;
+    font-size: 30px;
+    color: #174e36;
+    margin-top: 15px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.metric small {
+    color: #68756e;
+}
+
+
+/* Графики */
+
+.balance-chart {
+    position: relative;
+    height: 350px;
+    margin-top: 25px;
+}
+
+select {
+    padding: 10px;
+    border: 1px solid #cdd8d1;
+    border-radius: 6px;
+    background: white;
+    font-size: 15px;
+}
+
+
+/* Сообщения и кнопки */
+
+#balanceError {
+    color: #b42318;
+}
+
+button:disabled {
+    background: #a7b5ac;
+    cursor: not-allowed;
+}
+
+
+/* Адаптация для планшетов */
+
+@media (max-width: 1000px) {
+
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* Адаптация для телефонов */
+
+@media (max-width: 700px) {
+
+    .upload-grid,
+    .parameters-grid,
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .balance-chart {
+        height: 260px;
+    }
+
+    .metric strong {
+        font-size: 26px;
+    }
+
+}

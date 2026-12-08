@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>PVmarket — Энергетический баланс</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="balance.css">
+
+</head>
+
+<body>
+
+    <header>
+
+        <h1>PVmarket</h1>
+        <p>Оценка эффективности солнечных электростанций</p>
+
+        <nav class="navigation">
+
+            <a href="index.html">
+                Финансовый калькулятор
+            </a>
+
+            <a href="balance.html" class="active">
+                Энергобаланс
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <main class="balance-page">
+
+        <h1>Энергетический баланс</h1>
+
+        <p class="subtitle">
+            Расчёт почасового энергетического баланса
+            за один месяц
+        </p>
+
+
+        <!-- Загрузка исходных данных -->
+
+        <div class="upload-grid">
+
+            <section class="card">
+
+                <h2>Потребление предприятия</h2>
+
+                <label for="consumptionFile">
+                    Загрузите почасовой профиль
+                </label>
+
+                <input
+                    type="file"
+                    id="consumptionFile"
+                    accept=".xlsx">
+
+                <p id="consumptionStatus"
+                   class="file-status">
+                    Файл не загружен
+                </p>
+
+            </section>
+
+
+            <section class="card">
+
+                <h2>Выработка СЭС</h2>
+
+                <label for="generationFile">
+                    Загрузите почасовую генерацию
+                </label>
+
+                <input
+                    type="file"
+                    id="generationFile"
+                    accept=".xlsx">
+
+                <p id="generationStatus"
+                   class="file-status">
+                    Файл не загружен
+                </p>
+
+            </section>
+
+        </div>
+
+
+        <!-- Параметры расчёта -->
+
+        <section class="card">
+
+            <h2>Параметры расчёта</h2>
+
+            <div class="parameters-grid">
+
+                <div>
+
+                    <label for="exportLimit">
+                        Лимит выдачи в сеть, кВт
+                    </label>
+
+                    <input
+                        type="number"
+                        id="exportLimit"
+                        value="150"
+                        min="0"
+                        step="1">
+
+                </div>
+
+                <div>
+
+                    <label for="generationScale">
+                        Коэффициент генерации
+                    </label>
+
+                    <input
+                        type="number"
+                        id="generationScale"
+                        value="1"
+                        min="0"
+                        step="0.1">
+
+                </div>
+
+            </div>
+
+            <button id="calculateBalance" disabled>
+                Рассчитать энергобаланс
+            </button>
+
+            <p id="balanceError" role="alert"></p>
+
+        </section>
+
+
+        <!-- Итоговые показатели -->
+
+        <h2>Итоги за месяц</h2>
+
+        <div class="summary-grid">
+
+            <div class="card metric">
+                <span>Потребление предприятия</span>
+                <strong id="totalConsumption">—</strong>
+                <small>кВт·ч</small>
+            </div>
+
+            <div class="card metric">
+                <span>Потенциальная выработка СЭС</span>
+                <strong id="totalGeneration">—</strong>
+                <small>кВт·ч</small>
+            </div>
+
+            <div class="card metric">
+                <span>Собственное потребление СЭС</span>
+                <strong id="totalSelfConsumption">—</strong>
+                <small>кВт·ч</small>
+            </div>
+
+            <div class="card metric">
+                <span>Покупка из сети</span>
+                <strong id="totalImport">—</strong>
+                <small>кВт·ч</small>
+            </div>
+
+            <div class="card metric">
+                <span>Выдача в сеть</span>
+                <strong id="totalExport">—</strong>
+                <small>кВт·ч</small>
+            </div>
+
+            <div class="card metric">
+                <span>Ограничение генерации</span>
+                <strong id="totalCurtailment">—</strong>
+                <small>кВт·ч</small>
+            </div>
+
+        </div>
+
+
+        <!-- Показатели эффективности -->
+
+        <h2>Эффективность использования СЭС</h2>
+
+        <div class="upload-grid">
+
+            <div class="card metric">
+
+                <span>
+                    Доля покрытия потребления
+                </span>
+
+                <strong id="coverageRatio">—</strong>
+
+                <small>%</small>
+
+            </div>
+
+            <div class="card metric">
+
+                <span>
+                    Доля собственного потребления
+                    от потенциальной генерации
+                </span>
+
+                <strong id="selfConsumptionRatio">
+                    —
+                </strong>
+
+                <small>%</small>
+
+            </div>
+
+        </div>
+
+
+        <!-- Графики -->
+
+        <section class="card">
+
+            <h2>Почасовой энергетический баланс</h2>
+
+            <label for="selectedDay">
+                Выберите день месяца
+            </label>
+
+            <select id="selectedDay" disabled>
+                <option>Загрузите данные</option>
+            </select>
+
+            <div class="balance-chart">
+                <canvas id="hourlyChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <section class="card">
+
+            <h2>Суточный энергетический баланс</h2>
+
+            <div class="balance-chart">
+                <canvas id="dailyChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- Выгрузка результатов -->
+
+        <section class="card">
+
+            <h2>Результаты расчёта</h2>
+
+            <p id="balanceStatus">
+                Расчёт ещё не выполнен
+            </p>
+
+            <button id="downloadBalance" disabled>
+                Скачать энергобаланс в Excel
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        PVmarket — модуль энергетического баланса v0.3
+    </footer>
+
+</body>
+
+</html>
